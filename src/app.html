@@ -419,6 +419,22 @@ body.locked .app,body.locked .mnav{display:none}
 const LOGO = "{{LOGO}}";
 const KEY = 'tekzow-billing-v1';
 const SERVICES = ['Website Development','E-commerce Website','Custom Application / ERP','Digital Marketing & SEO','AI Technology Solutions','Other'];
+// All services: built-in list + custom ones typed on earlier invoices/quotations
+function allServices(){
+  const seen=new Set(SERVICES), out=[...SERVICES];
+  [...(DB.invoices||[]),...(DB.quotations||[])].forEach(d=>{const v=(d.service||'').trim(); if(v&&!seen.has(v)){seen.add(v);out.splice(out.length-1,0,v);}});
+  return out;
+}
+function serviceField(){
+  const list=allServices(), cur=D.service||'', isCustom=D._customSvc||!list.includes(cur);
+  return `<select id="svcSel" onchange="pickService(this.value)">${list.map(x=>`<option ${!isCustom&&cur===x?'selected':''}>${esc(x)}</option>`).join('')}<option value="__custom" ${isCustom?'selected':''}>✎ Custom (type your own)…</option></select>
+  <input id="svcTxt" class="${isCustom?'':'hide'}" style="margin-top:6px" placeholder="Type service name, e.g. Mobile App Development" value="${isCustom?esc(cur):''}" oninput="D.service=this.value.trim()">`;
+}
+function pickService(v){
+  const t=document.getElementById('svcTxt');
+  if(v==='__custom'){D._customSvc=true;D.service='';t.value='';t.classList.remove('hide');t.focus();}
+  else{D._customSvc=false;D.service=v;t.classList.add('hide');}
+}
 const WEB_PACKAGE = [
   {desc:'Requirement Analysis & Planning',hsn:'998316',amount:5000},
   {desc:'UI/UX Design (Responsive)',hsn:'998314',amount:8000},
@@ -585,7 +601,7 @@ function Dashboard(){
   const mx=Math.max(1,...months.map(m=>Math.max(m.inv,m.quo)));
 
   // by service
-  const bySvc = SERVICES.map(s=>({s, v:invs.filter(i=>i.service===s).reduce((a,i)=>a+calc(i).total,0), q:quos.filter(i=>i.service===s).reduce((a,i)=>a+calc(i).total,0)})).filter(x=>x.v||x.q);
+  const bySvc = allServices().map(s=>({s, v:invs.filter(i=>i.service===s).reduce((a,i)=>a+calc(i).total,0), q:quos.filter(i=>i.service===s).reduce((a,i)=>a+calc(i).total,0)})).filter(x=>x.v||x.q);
   const svcMax = Math.max(1,...bySvc.map(x=>Math.max(x.v,x.q)));
 
   $('#view').innerHTML = `
@@ -769,7 +785,7 @@ function drawEditor(){
       <label class="f span2">Client
         <div style="display:flex;gap:8px"><select id="cl" onchange="D.clientId=this.value"><option value="">— Select client —</option>${DB.clients.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${D.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
         <button class="btn" type="button" onclick="clientModal(null,id=>{D.clientId=id;drawEditor()})">${IC.plus}New</button></div></label>
-      <label class="f full-m">Service<select onchange="D.service=this.value">${SERVICES.map(x=>`<option ${D.service===x?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label class="f full-m">Service${serviceField()}</label>
       <label class="f full-m">GST<select onchange="D.taxMode=this.value;drawTotals()">
         <option value="CGST_SGST" ${D.taxMode==='CGST_SGST'?'selected':''}>CGST + SGST (${DB.settings.gstRate/2}% + ${DB.settings.gstRate/2}%)</option>
         <option value="IGST" ${D.taxMode==='IGST'?'selected':''}>IGST (${DB.settings.gstRate}%)</option>
@@ -838,6 +854,7 @@ function payInfo(){ const t=calc(D).total,p=paidOf(D); $('#payinfo').innerHTML=`
 function saveDoc(preview){
   if(!D.clientId) return alert('Please select a client.');
   if(!D.no.trim()) return alert('Please enter a number.');
+  D.service=(D.service||'').trim(); if(!D.service) return alert('Please type the service name.'); delete D._customSvc;
   D.items = D.items.filter(i=>i.desc||i.amount);
   if(!D.items.length) return alert('Add at least one line item.');
   const list = KIND==='inv'?DB.invoices:DB.quotations;
