@@ -919,9 +919,8 @@ function docBlocks(kind,d){
     <tr><td rowspan="3">${kv('Address',co.address)}</td><td class="c">Date</td><td class="c">${label} No</td></tr>
     <tr><td class="val" rowspan="1">${dt(d.date)}</td><td class="val">${esc(d.no)}</td></tr>
     <tr><td class="c">Due Date</td><td class="c">Payment Mode</td></tr>
-    <tr><td>${kv('GST No',co.gst)}</td><td class="val" rowspan="2">${dt(inv?d.due:d.valid)}</td><td class="val" rowspan="2">${esc(d.paymentMode||s.paymentMode)}</td></tr>
-    <tr><td>${kv('Email ID',co.email)}<br>${kv('Mobile Number',co.mobile)}</td></tr>
-    <tr><td>${kv('Website',co.website)}</td><td colspan="2" class="c">${esc(co.tagline)}</td></tr>
+    <tr><td rowspan="2">${kv('GST No',co.gst)}<br>${kv('Email ID',co.email)}<br>${kv('Mobile Number',co.mobile)}<br>${kv('Website',co.website)}</td><td class="val">${dt(inv?d.due:d.valid)}</td><td class="val">${esc(d.paymentMode||s.paymentMode)}</td></tr>
+    <tr><td colspan="2" class="c">${esc(co.tagline)}</td></tr>
     <tr><td>TO</td><td colspan="2" class="c b">BANK DETAILS</td></tr>
     <tr><td>${esc(c.name)}${c.contact?`<br>${kv('Contact',c.contact)}`:''}<br>${kv('Address',c.address)}<br>${kv('GST No',c.gst)}<br>${kv('Email ID',c.email)}<br>${kv('Mobile Number',c.mobile)}<br>${kv('Website',c.website)}</td>
       <td colspan="2">${kv('Account Name',b.accName)}<br>${kv('Account No',b.accNo)}<br>${kv('Account Type',b.accType)}<br>${kv('Bank Name',b.bank)}<br>${kv('IFSC Code',b.ifsc)}<br>${kv('Branch',b.branch)}${b.mmid?`<br>${kv('MMID',b.mmid)}`:''}${b.vpa?`<br>${kv('Virtual Payment Address',b.vpa)}`:''}</td></tr>
